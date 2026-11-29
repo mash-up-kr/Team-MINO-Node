@@ -86,7 +86,8 @@ const userSchema: SchemaObject = {
       type: "array",
       maxItems: 3,
       description:
-        "연결된 로그인 수단. 제공자별 최대 한 개이고, 구버전 앱의 익명 유저는 빈 배열이다.",
+        "연결된 로그인 수단. 제공자별 최대 한 개다. 게스트와 구버전 앱의 익명 유저는 빈 배열이고, " +
+        "앱은 빈 배열이면 게스트로 본다.",
       items: identityApiSchema,
     },
   },

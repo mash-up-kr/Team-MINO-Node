@@ -34,7 +34,8 @@ export class UserController {
   @ApiOperation({
     summary: "유저 등록 (+ 개인방 자동 생성)",
     description:
-      "로그인으로 받은 access 토큰의 계정에 프로필을 등록한다. 구버전 앱은 Firebase 익명 토큰을 보낸다. " +
+      "로그인이나 게스트 시작으로 받은 access 토큰의 계정에 프로필을 등록한다. " +
+      "구버전 앱은 Firebase 익명 토큰을 보낸다. " +
       "개인방(내 장소) 생성이 같은 흐름에서 처리되며 응답에는 포함하지 않는다.",
   })
   @ApiBody({ schema: registerUserRequestApiSchema })

@@ -35,6 +35,38 @@ import {
 @ApiTags("auth")
 @Controller("api/v1/auth")
 export class AuthController {
+  @Post("guest")
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: "게스트 시작",
+    description:
+      "로그인 수단 없이 쓸 수 있는 꾹 토큰 쌍을 발급한다. 요청 본문은 없다. " +
+      "Bearer 없이 호출하면 새 계정이 된다. 이후 흐름은 로그인과 같아서, 앱은 GET /users/me를 호출하고 " +
+      "401 USER_NOT_REGISTERED를 받으면 프로필 설정(POST /users)으로 보낸다.\n\n" +
+      "구버전에서 업데이트한 앱은 첫 실행 때 기기에 남아 있는 Firebase ID 토큰을 Bearer로 함께 보낸다. " +
+      "서버는 그 익명 계정의 세션을 발급하므로 저장한 장소와 공동방을 그대로 이어 쓴다. " +
+      "교환에 성공하면 앱은 Firebase에서 signOut하고, 이후에는 꾹 토큰만 쓴다.\n\n" +
+      "게스트 세션의 refresh 토큰은 1년 동안 유효하다. 만료되거나 로그아웃하면 게스트 계정은 되찾을 수 없다.",
+  })
+  // 인증은 선택이다. Bearer 없이도 호출할 수 있다.
+  @ApiBearerAuth()
+  @ApiSecurity({})
+  @ApiResponse({
+    status: 200,
+    description: "토큰 쌍. 새 게스트와 이어 쓰는 게스트 모두 같은 형태다.",
+    schema: tokenPairResponseApiSchema,
+    headers: noStoreApiHeaders,
+  })
+  @ApiResponse({
+    status: 401,
+    description:
+      "첨부한 Firebase 토큰이 유효하지 않음 (UNAUTHORIZED / TOKEN_EXPIRED)",
+    schema: errorApiSchema("UNAUTHORIZED", "TOKEN_EXPIRED"),
+  })
+  guest(): never {
+    throw new NotImplementedException();
+  }
+
   @Post("login")
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
@@ -43,10 +75,10 @@ export class AuthController {
       "소셜 ID 토큰을 검증하고 꾹 토큰 쌍을 발급한다. 처음 보는 소셜 계정이면 계정을 새로 만든다. " +
       "응답에는 프로필 등록 여부가 없으므로, 앱은 이어서 GET /users/me를 호출하고 " +
       "401 USER_NOT_REGISTERED를 받으면 프로필 설정(POST /users)으로 보낸다.\n\n" +
-      "앱을 업데이트한 뒤 처음 로그인할 때만, 기기에 남아 있는 Firebase ID 토큰을 Bearer로 함께 보낸다. " +
-      "그 익명 계정에 로그인 수단이 없으면 소셜 계정을 연결해서, 저장한 장소와 공동방을 그대로 이어 쓴다. " +
-      "소셜 계정이 이미 다른 꾹 계정에 연결돼 있으면 그 계정으로 로그인하고, 익명 계정의 기록은 가져오지 않는다. " +
-      "로그인에 성공하면 앱은 Firebase에서 signOut한다.",
+      "게스트로 쓰다가 로그인할 때는 게스트의 access 토큰을 Bearer로 함께 보낸다. " +
+      "서버는 그 게스트 계정에 소셜 계정을 연결하므로, 저장한 장소와 공동방을 그대로 이어 쓴다. " +
+      "소셜 계정이 이미 다른 꾹 계정에 연결돼 있으면 그 계정으로 로그인하고, 게스트 계정의 기록은 가져오지 않는다. " +
+      "어느 경우든 앱은 응답으로 받은 토큰 쌍으로 교체한다.",
   })
   // 인증은 선택이다. Bearer 없이도 호출할 수 있다.
   @ApiBearerAuth()
@@ -69,7 +101,7 @@ export class AuthController {
   @ApiResponse({
     status: 401,
     description:
-      "소셜 토큰 검증 실패 (INVALID_SOCIAL_TOKEN) 또는 첨부한 Firebase 토큰이 " +
+      "소셜 토큰 검증 실패 (INVALID_SOCIAL_TOKEN) 또는 첨부한 게스트 토큰이 " +
       "유효하지 않음 (UNAUTHORIZED / TOKEN_EXPIRED)",
     schema: errorApiSchema(
       "INVALID_SOCIAL_TOKEN",
@@ -128,7 +160,7 @@ export class AuthController {
     summary: "현재 기기 로그아웃",
     description:
       "access 토큰의 세션을 폐기하고 이 세션이 등록한 푸시 토큰을 해제한다. 요청 본문은 없다. " +
-      "다른 기기의 세션은 유지된다.",
+      "다른 기기의 세션은 유지된다. 게스트가 로그아웃하면 그 계정은 되찾을 수 없다.",
   })
   @ApiResponse({ status: 200, schema: okResponseApiSchema })
   logout(@AuthUid() _authUid: string): never {
