@@ -34,7 +34,9 @@ export class UserController {
   @ApiOperation({
     summary: "유저 등록 (+ 개인방 자동 생성)",
     description:
-      "익명 인증 토큰의 uid로 등록한다. 개인방(내 장소) 생성이 같은 흐름에서 처리되며 응답에는 포함하지 않는다.",
+      "로그인이나 게스트 시작으로 받은 access 토큰의 계정에 프로필을 등록한다. " +
+      "구버전 앱은 Firebase 익명 토큰을 보낸다. " +
+      "개인방(내 장소) 생성이 같은 흐름에서 처리되며 응답에는 포함하지 않는다.",
   })
   @ApiBody({ schema: registerUserRequestApiSchema })
   @ApiResponse({ status: 201, schema: userResponseApiSchema })
@@ -53,7 +55,12 @@ export class UserController {
 
   @Get("me")
   @RequireCurrentUser()
-  @ApiOperation({ summary: "내 프로필 조회" })
+  @ApiOperation({
+    summary: "내 프로필 조회",
+    description:
+      "프로필과 연결된 로그인 수단(identities)을 반환한다. 로그인 직후 프로필이 " +
+      "아직 없으면 401 USER_NOT_REGISTERED다.",
+  })
   @ApiResponse({ status: 200, schema: userResponseApiSchema })
   getMe(@CurrentUser() user: RequestUser): Promise<UserProfileResponse> {
     return this.userService.getProfile(user.id);
