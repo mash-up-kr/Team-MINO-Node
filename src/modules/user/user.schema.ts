@@ -19,8 +19,8 @@ export const users = pgTable(
   {
     id: uuid().primaryKey().defaultRandom(),
     /*
-     * Firebase Authentication uid. 로그인 화면 없이 익명 인증으로 발급되며,
-     * 나중에 소셜 계정을 연결(link)해도 값이 유지되므로 기존 데이터를 승계한다.
+     * 인증 주체 ID. 꾹이 발급하거나 구버전 앱의 Firebase 익명 uid를 이어 쓴다.
+     * 소셜 계정을 연결해도 바뀌지 않는다.
      */
     authUid: text().notNull(),
     // 공백 포함 한글/영문 2~15자, 특수문자 불가 (PR 리뷰 확정 정책)
