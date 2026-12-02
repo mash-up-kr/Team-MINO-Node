@@ -45,6 +45,25 @@ const envSchema = v.pipe(
     // 릴스 영상을 올리는 비공개 버킷. 규칙은 이미지 버킷과 같다(미지정 시 APP_ENV로 유도).
     GCS_PLACE_VIDEOS_BUCKET: v.optional(v.pipe(v.string(), v.minLength(1))),
     KAKAO_REST_API_KEY: v.pipe(v.string(), v.minLength(1)),
+
+    /*
+     * ── 소셜 로그인 ─────────────────────────────────────────────────────
+     *
+     * 구현 전이라 전부 optional이다. 구현하면서 필수로 바꾼다.
+     * Apple의 aud와 team id는 위의 IOS_BUNDLE_IDS, IOS_TEAM_ID를 쓴다.
+     */
+    // 꾹 access 토큰(HS256) 서명 키
+    AUTH_ACCESS_TOKEN_SECRET: v.optional(v.pipe(v.string(), v.minLength(32))),
+    // refresh 토큰 HMAC 키
+    AUTH_REFRESH_TOKEN_SECRET: v.optional(v.pipe(v.string(), v.minLength(32))),
+    // Google ID 토큰의 aud로 허용할 OAuth client ID. 플랫폼별로 쉼표로 여러 개.
+    GOOGLE_CLIENT_IDS: v.optional(v.pipe(v.string(), v.minLength(1))),
+    // Kakao ID 토큰의 aud. 앱 SDK로 로그인하면 REST 키가 아니라 네이티브 앱 키다.
+    KAKAO_NATIVE_APP_KEY: v.optional(v.pipe(v.string(), v.minLength(1))),
+    // Sign in with Apple 키. authorizationCode 교환과 토큰 폐기에 쓴다.
+    APPLE_KEY_ID: v.optional(v.pipe(v.string(), v.length(10))),
+    // .p8 개인키. 여러 줄이라 base64로 인코딩해 넣는다.
+    APPLE_PRIVATE_KEY: v.optional(v.pipe(v.string(), v.minLength(1))),
     SENTRY_DSN: v.optional(v.pipe(v.string(), v.url(), v.regex(/^https:\/\//))),
     SENTRY_RELEASE: v.optional(v.pipe(v.string(), v.minLength(1))),
     /*
